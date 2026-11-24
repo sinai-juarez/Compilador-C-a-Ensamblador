@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compilador C a Ensamblador</title>
+  <meta name="description" content="Compila C a RISC-V, ARM o MIPS en el navegador y descarga el procesador segmentado en VHDL.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FCEEF3'/%3E%3Cpath d='M16 6l9 10-9 10-9-10z' fill='%23B23C6E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/estilos.css?v=2026-11-24b">
+  <!-- CodeMirror: cada paquete se carga una sola vez ("*" = sus dependencias pasan por este mapa). -->
+  <script type="importmap">
+  {
+    "imports": {
+      "codemirror": "https://esm.sh/*codemirror@6.0.2",
+      "@codemirror/state": "https://esm.sh/*@codemirror/state@6.7.6",
+      "@codemirror/view": "https://esm.sh/*@codemirror/view@6.43.15",
+      "@codemirror/language": "https://esm.sh/*@codemirror/language@6.13.1",
+      "@codemirror/autocomplete": "https://esm.sh/*@codemirror/autocomplete@6.20.4",
+      "@codemirror/lint": "https://esm.sh/*@codemirror/lint@6.9.7",
+      "@codemirror/search": "https://esm.sh/*@codemirror/search@6.7.2",
+      "@codemirror/commands": "https://esm.sh/*@codemirror/commands@6.11.1",
+      "@codemirror/streamparser": "https://esm.sh/*@codemirror/streamparser@6.0.0",
+      "@codemirror/lang-cpp": "https://esm.sh/*@codemirror/lang-cpp@6.0.3",
+      "@lezer/common": "https://esm.sh/*@lezer/common@1.5.5",
+      "@lezer/highlight": "https://esm.sh/*@lezer/highlight@1.2.5",
+      "@lezer/lr": "https://esm.sh/*@lezer/lr@1.4.12",
+      "@lezer/cpp": "https://esm.sh/*@lezer/cpp@1.1.6",
+      "@marijn/find-cluster-break": "https://esm.sh/*@marijn/find-cluster-break@1.0.4",
+      "style-mod": "https://esm.sh/*style-mod@4.1.4",
+      "w3c-keyname": "https://esm.sh/*w3c-keyname@2.2.8",
+      "crelt": "https://esm.sh/*crelt@1.0.7"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Barra lateral (como la de codepen.io): logo, botón principal y navegación -->
+  <aside class="lateral" aria-label="Navegación">
+    <a class="lateral-marca" href="#editor">
+      <span class="logo" aria-hidden="true">◆</span>
+      <span class="lateral-nombre">Compilador C</span>
+    </a>
+    <button type="button" class="boton secundario nuevo-lateral" id="btn-nuevo-lateral">Nuevo programa</button>
+    <nav class="lateral-nav">
+      <a href="#editor" data-vista-nav="editor">Editor</a>
+      <a href="#resultados" data-vista-nav="resultados">Resultados</a>
+      <a href="#ejemplos" data-vista-nav="ejemplos">Ejemplos <span class="cuenta" id="cuenta-ejemplos"></span></a>
+      <a href="#mis-programas" data-vista-nav="mis-programas">Mis programas <span class="cuenta" id="cuenta-mios"></span></a>
+      <a href="#acerca" data-vista-nav="acerca">Cómo funciona</a>
+    </nav>
+    <div class="lateral-pie">
+      <p>El compilador está escrito en Python y aquí corre dentro de tu navegador.</p>
+      <a href="https://github.com/sinai-juarez/Compilador-C-a-Ensamblador">Código en GitHub</a>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <!-- Barra superior: título editable a la izquierda, acciones a la derecha -->
+    <header class="barra">
+      <div class="titulo">
+        <div class="titulo-fila">
+          <input id="nombre-programa" class="nombre-input" aria-label="Nombre del programa" spellcheck="false" autocomplete="off">
+          <span class="lapiz" aria-hidden="true">✎</span>
+        </div>
+        <span class="sub">C a RISC-V, ARM o MIPS</span>
+      </div>
+
+      <div class="selector" role="radiogroup" aria-label="Arquitectura destino">
+        <button type="button" role="radio" data-destino="riscv">RISC-V</button>
+        <button type="button" role="radio" data-destino="arm">ARM</button>
+        <button type="button" role="radio" data-destino="mips">MIPS</button>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="boton primario" id="btn-compilar" disabled title="Ctrl+Enter">Compilar</button>
+        <div class="menu" id="menu-programas">
+          <button type="button" class="boton oscuro" id="btn-programas" aria-haspopup="true" aria-expanded="false">Programas ▾</button>
+          <div class="menu-lista" id="menu-lista" hidden></div>
+        </div>
+        <button type="button" class="boton secundario" id="btn-vhdl" disabled>Descargar VHDL</button>
+      </div>
+    </header>
+
+    <!-- Cinta de fases: muestra hasta dónde llegó el compilador; un clic abre ese resultado en Resultados -->
+    <div class="cinta" id="cinta" role="tablist" aria-label="Fases del compilador">
+        <button type="button" role="tab" data-fase="Léxico" data-vista-fase="tokens" aria-controls="salida">Léxico</button>
+        <button type="button" role="tab" data-fase="Sintáctico" data-vista-fase="arbol" aria-controls="salida">Sintáctico</button>
+        <button type="button" role="tab" data-fase="Semántico" data-vista-fase="semantico" aria-controls="salida">Semántico</button>
+        <button type="button" role="tab" data-fase="TAC" data-vista-fase="tac" aria-controls="salida">TAC</button>
+        <button type="button" role="tab" data-fase="Generación" data-vista-fase="ensamblador" aria-controls="salida">Generación</button>
+        <button type="button" role="tab" data-fase="Ensamblador" data-vista-fase="codigo_maquina" aria-controls="salida" aria-selected="true">Ensamblador</button>
+        <button type="button" role="tab" data-fase="VHDL" data-vista-fase="vhdl" aria-controls="salida">VHDL</button>
+      </div>
+
+    <!-- ===== Vista: editor (como el editor de Pens de CodePen) ===== -->
+    <div class="vista vista-editor" id="vista-editor">
+      <main class="area" id="area" data-vista="arriba">
+        <div class="editores" id="editores">
+          <section class="panel" id="panel-editor" aria-label="Editor de C">
+            <div class="cabecera">
+              <span class="pestana-panel"><span class="ico ico-c">C</span>C</span>
+              <span class="pista">Ctrl+Enter compila</span>
+            </div>
+            <div class="editor" id="editor"></div>
+          </section>
+
+          <div class="divisor" id="divisor-editores" role="separator" tabindex="0" aria-label="Cambiar tamaño entre C y ensamblador"></div>
+
+          <section class="panel" id="panel-asm" aria-label="Ensamblador generado">
+            <div class="cabecera">
+              <span class="pestana-panel"><span class="ico ico-asm">ASM</span><span id="titulo-asm">RISC-V</span></span>
+              <div class="mini-acciones">
+                <button type="button" class="boton chico" id="btn-copiar-asm" disabled>Copiar</button>
+                <button type="button" class="boton chico" id="btn-asm" disabled>↓ .s</button>
+              </div>
+            </div>
+            <div class="salida" id="salida-asm">
+              <p class="vacio">Presiona <strong>Compilar</strong> o <kbd>Ctrl</kbd>+<kbd>Enter</kbd> para ver el ensamblador.</p>
+            </div>
+          </section>
+        </div>
+
+      </main>
+
+    </div>
+
+    <!-- ===== Vista: resultados de cada fase (vista previa) ===== -->
+    <div class="vista vista-resultados" id="vista-resultados" hidden>
+      <section class="panel resultado" id="panel-salida" aria-label="Fases del compilador">
+          <div class="cabecera">
+            <div class="titulo-fase">
+              <strong id="titulo-fase">Código máquina</strong>
+              <span id="detalle-fase">Dirección, palabra de 32 bits e instrucción</span>
+            </div>
+            <div class="mini-acciones">
+              <button type="button" class="boton chico" id="btn-copiar" disabled>Copiar</button>
+              <button type="button" class="boton chico destacado" id="btn-vhdl-panel" hidden>Descargar .vhd</button>
+            </div>
+          </div>
+          <div class="salida" id="salida" role="tabpanel">
+            <p class="vacio">Después de compilar, elige una fase en la cinta de arriba para ver su resultado aquí.</p>
+          </div>
+        </section>
+    </div>
+
+    <!-- ===== Vista: galería de ejemplos (como la cuadrícula de Pens) ===== -->
+    <section class="vista galeria" id="vista-ejemplos" hidden aria-labelledby="t-ejemplos">
+      <div class="galeria-cabecera">
+        <h2 id="t-ejemplos">Ejemplos</h2>
+        <p>Son los programas con los que se probó el compilador (<code>ejemplos/</code> y <code>pruebas/programas/</code>). Haz clic en uno para abrirlo.</p>
+      </div>
+      <div class="tarjetas" id="tarjetas-ejemplos"></div>
+    </section>
+
+    <!-- ===== Vista: mis programas ===== -->
+    <section class="vista galeria" id="vista-mis-programas" hidden aria-labelledby="t-mios">
+      <div class="galeria-cabecera">
+        <h2 id="t-mios">Mis programas</h2>
+        <p>Lo que guardes aquí se queda en este navegador; nadie más lo ve.</p>
+        <div class="galeria-acciones">
+          <button type="button" class="boton primario" id="btn-guardar-actual">Guardar el programa actual</button>
+          <button type="button" class="boton oscuro" id="btn-abrir-c">Abrir archivo .c</button>
+          <button type="button" class="boton oscuro" id="btn-nuevo">Nuevo</button>
+        </div>
+      </div>
+      <div class="tarjetas" id="tarjetas-mios"></div>
+    </section>
+
+    <!-- ===== Vista: cómo funciona (portada estilo codepen.io) ===== -->
+    <section class="vista portada" id="vista-acerca" hidden aria-labelledby="t-acerca">
+      <div class="doc">
+        <h2 id="t-acerca">Cómo funciona</h2>
+        <p>Escribes un programa en C, eliges la arquitectura y el compilador lo traduce a ensamblador. Además arma un
+          archivo <code>.vhd</code> con un procesador segmentado de 5 etapas (IF, ID, EX, MEM, WB) que ya trae tu
+          programa cargado en la ROM, para simularlo en GHDL.</p>
+
+        <h3>Las fases</h3>
+        <ol class="fases">
+          <li><b>Léxico</b> <code>lexer.py</code> <span>texto → tokens</span></li>
+          <li><b>Sintáctico</b> <code>parser.py</code> <span>tokens → árbol</span></li>
+          <li><b>Semántico</b> <code>semantico.py</code> <span>tipos, ámbitos y tabla de símbolos</span></li>
+          <li><b>Código intermedio</b> <code>intermedio.py</code> <span>árbol → TAC (tres direcciones)</span></li>
+          <li><b>Ensamblador</b> <code>backends/</code> <span>TAC → RISC-V, ARM o MIPS</span></li>
+          <li><b>Código máquina y VHDL</b> <code>ensambladores/</code>, <code>vhdl.py</code> <span>palabras de 32 bits → ROM del procesador</span></li>
+        </ol>
+
+        <h3>Qué acepta</h3>
+        <p><code>int</code>, <code>char</code>, punteros y arreglos; funciones con recursión; <code>if</code>, <code>while</code>,
+          <code>do-while</code>, <code>for</code> y <code>switch</code>; <code>#define</code> con y sin parámetros.
+          No acepta <code>struct</code>, <code>float</code>, <code>malloc</code> ni <code>scanf</code>.</p>
+        <p>El procesador no tiene pantalla: lo que imprimes con <code>printf</code> se guarda en el arreglo
+          <code>__salida</code> al inicio de la memoria de datos (0x10010000).</p>
+
+        <h3>Probar el VHDL</h3>
+<pre class="comandos">ghdl -a --std=08 programa_riscv.vhd
+ghdl -e --std=08 tb_procesador_riscv
+ghdl -r --std=08 tb_procesador_riscv --wave=ondas.ghw</pre>
+        <p class="nota-doc">Cambia <code>riscv</code> por <code>arm</code> o <code>mips</code> según lo que descargaste. Al terminar, el resultado de
+          <code>main</code> queda en <code>a0</code> / <code>$a0</code> / <code>r0</code>.</p>
+      </div>
+    </section>
+
+    <section class="consola" id="consola-panel" hidden aria-label="Consola">
+        <div class="consola-cabecera">
+          <span>Consola</span>
+          <div>
+            <button type="button" class="boton-pie" id="btn-limpiar">Limpiar</button>
+            <button type="button" class="boton-pie" id="btn-cerrar-consola" aria-label="Cerrar consola">✕</button>
+          </div>
+        </div>
+        <div class="consola-cuerpo" id="consola" aria-live="polite"></div>
+      </section>
+
+      <footer class="pie">
+        <div class="pie-grupo">
+          <button type="button" class="boton-pie" id="btn-consola" aria-expanded="false">Consola <span class="insignia" id="insignia" hidden></span></button>
+          <div class="menu" id="menu-atajos">
+            <button type="button" class="boton-pie" id="btn-atajos" aria-expanded="false">Atajos</button>
+            <div class="menu-lista atajos" id="lista-atajos" hidden>
+              <h3>Atajos de teclado</h3>
+              <p><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Compilar</p>
+              <p><kbd>Ctrl</kbd> + <kbd>F</kbd> Buscar en el editor</p>
+              <p><kbd>Ctrl</kbd> + <kbd>/</kbd> Comentar línea</p>
+              <p><kbd>Ctrl</kbd> + <kbd>Z</kbd> Deshacer</p>
+              <p><kbd>Esc</kbd> Cerrar menús</p>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="estado" id="estado" title="Abrir consola">Cargando compilador…</button>
+        <div class="pie-grupo pie-der">
+          <span class="etiqueta-pie">Python 3.12 en Pyodide 0.26</span>
+        </div>
+      </footer>
+  </div>
+
+  <div class="carga" id="carga" role="status">
+    <div class="tarjeta">
+      <div class="giro" aria-hidden="true"></div>
+      <div>
+        <h2>Cargando el compilador</h2>
+        <p id="carga-texto">Descargando Python…</p>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="abrir-archivo" accept=".c,.h" hidden>
+  <script type="module" src="js/app.js?v=2026-11-24b"></script>
+</body>
+</html>

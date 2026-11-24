@@ -1,0 +1,6 @@
+{
+  "name": "compilador-c-a-ensamblador",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test pruebas_js/" }
+}
