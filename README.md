@@ -51,6 +51,19 @@ from compilador import compilar
 r = compilar(codigo, "mips")   # r["tokens"], r["arbol"], r["tac"], r["ensamblador"], r["error"]
 ```
 
+## Página web
+
+La página (editor, fases del compilador, ensamblador, emulador y VHDL en el navegador) está en
+`Pagina_Web/`. La versión final es la **4.2**:
+
+```bash
+cd Pagina_Web/versiones/v4.2
+./abrir.sh                     # abre http://localhost:8002/
+```
+
+O desde `Pagina_Web/`: `python3 -m http.server 8000` y abrir http://localhost:8000/versiones/v4.2/.
+Más detalles en [Pagina_Web/README.md](Pagina_Web/README.md).
+
 ## Ejecutar el ensamblador generado
 
 - **RISC-V**: RARS. Al terminar, `main` devuelve su resultado en `a0` y el programa sale con `ecall` 93.
