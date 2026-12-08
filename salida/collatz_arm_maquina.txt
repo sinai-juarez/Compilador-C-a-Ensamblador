@@ -1,0 +1,143 @@
+0x00000000  eb00003f  bl main
+0x00000004  e3a07001  mov r7, #1
+0x00000008  ef000000  svc #0
+0x0000000c  eafffffe  b _fin_programa
+0x00000010  e24dd008  sub sp, sp, #8
+0x00000014  e58de004  str lr, [sp, #4]
+0x00000018  e58db000  str fp, [sp]
+0x0000001c  e1a0b00d  mov fp, sp
+0x00000020  e24dd028  sub sp, sp, #40
+0x00000024  e50b0004  str r0, [fp, #-4]
+0x00000028  e3a00000  mov r0, #0
+0x0000002c  e50b0008  str r0, [fp, #-8]
+0x00000030  e51b1004  ldr r1, [fp, #-4]
+0x00000034  e3510001  cmp r1, #1
+0x00000038  e3a00000  mov r0, #0
+0x0000003c  13a00001  movne r0, #1
+0x00000040  e50b000c  str r0, [fp, #-12]
+0x00000044  e51b000c  ldr r0, [fp, #-12]
+0x00000048  e3500000  cmp r0, #0
+0x0000004c  0a000026  beq _L2
+0x00000050  e51b1004  ldr r1, [fp, #-4]
+0x00000054  e3a02002  mov r2, #2
+0x00000058  e1a00001  mov r0, r1
+0x0000005c  e1a01002  mov r1, r2
+0x00000060  eb000057  bl __division
+0x00000064  e1a00001  mov r0, r1
+0x00000068  e50b0010  str r0, [fp, #-16]
+0x0000006c  e51b1010  ldr r1, [fp, #-16]
+0x00000070  e3510000  cmp r1, #0
+0x00000074  e3a00000  mov r0, #0
+0x00000078  03a00001  moveq r0, #1
+0x0000007c  e50b0014  str r0, [fp, #-20]
+0x00000080  e51b0014  ldr r0, [fp, #-20]
+0x00000084  e3500000  cmp r0, #0
+0x00000088  0a000008  beq _L3
+0x0000008c  e51b1004  ldr r1, [fp, #-4]
+0x00000090  e3a02002  mov r2, #2
+0x00000094  e1a00001  mov r0, r1
+0x00000098  e1a01002  mov r1, r2
+0x0000009c  eb000048  bl __division
+0x000000a0  e50b0018  str r0, [fp, #-24]
+0x000000a4  e51b0018  ldr r0, [fp, #-24]
+0x000000a8  e50b0004  str r0, [fp, #-4]
+0x000000ac  ea000008  b _L4
+0x000000b0  e3a01003  mov r1, #3
+0x000000b4  e51b2004  ldr r2, [fp, #-4]
+0x000000b8  e0000291  mul r0, r1, r2
+0x000000bc  e50b001c  str r0, [fp, #-28]
+0x000000c0  e51b101c  ldr r1, [fp, #-28]
+0x000000c4  e2810001  add r0, r1, #1
+0x000000c8  e50b0020  str r0, [fp, #-32]
+0x000000cc  e51b0020  ldr r0, [fp, #-32]
+0x000000d0  e50b0004  str r0, [fp, #-4]
+0x000000d4  e51b1008  ldr r1, [fp, #-8]
+0x000000d8  e2810001  add r0, r1, #1
+0x000000dc  e50b0024  str r0, [fp, #-36]
+0x000000e0  e51b0024  ldr r0, [fp, #-36]
+0x000000e4  e50b0008  str r0, [fp, #-8]
+0x000000e8  eaffffd0  b _L1
+0x000000ec  e51b0008  ldr r0, [fp, #-8]
+0x000000f0  e1a0d00b  mov sp, fp
+0x000000f4  e59de004  ldr lr, [sp, #4]
+0x000000f8  e59db000  ldr fp, [sp]
+0x000000fc  e28dd008  add sp, sp, #8
+0x00000100  e12fff1e  bx lr
+0x00000104  e24dd008  sub sp, sp, #8
+0x00000108  e58de004  str lr, [sp, #4]
+0x0000010c  e58db000  str fp, [sp]
+0x00000110  e1a0b00d  mov fp, sp
+0x00000114  e24dd028  sub sp, sp, #40
+0x00000118  e3a0001b  mov r0, #27
+0x0000011c  e50b0004  str r0, [fp, #-4]
+0x00000120  e51b0004  ldr r0, [fp, #-4]
+0x00000124  ebffffb9  bl pasos_collatz
+0x00000128  e50b000c  str r0, [fp, #-12]
+0x0000012c  e51b000c  ldr r0, [fp, #-12]
+0x00000130  e50b0008  str r0, [fp, #-8]
+0x00000134  e3000000  ldr r0, =__salida
+0x00000138  e3410001  
+0x0000013c  e50b0010  str r0, [fp, #-16]
+0x00000140  e300c400  ldr ip, =__n_salida
+0x00000144  e341c001  
+0x00000148  e59c0000  ldr r0, [ip]
+0x0000014c  e50b0014  str r0, [fp, #-20]
+0x00000150  e300c400  ldr ip, =__n_salida
+0x00000154  e341c001  
+0x00000158  e59c1000  ldr r1, [ip]
+0x0000015c  e2810001  add r0, r1, #1
+0x00000160  e50b0018  str r0, [fp, #-24]
+0x00000164  e51b0018  ldr r0, [fp, #-24]
+0x00000168  e300c400  ldr ip, =__n_salida
+0x0000016c  e341c001  
+0x00000170  e58c0000  str r0, [ip]
+0x00000174  e51b1014  ldr r1, [fp, #-20]
+0x00000178  e20100ff  and r0, r1, #255
+0x0000017c  e50b001c  str r0, [fp, #-28]
+0x00000180  e51b101c  ldr r1, [fp, #-28]
+0x00000184  e3a02004  mov r2, #4
+0x00000188  e0000291  mul r0, r1, r2
+0x0000018c  e50b0020  str r0, [fp, #-32]
+0x00000190  e51b1010  ldr r1, [fp, #-16]
+0x00000194  e51b2020  ldr r2, [fp, #-32]
+0x00000198  e0810002  add r0, r1, r2
+0x0000019c  e50b0024  str r0, [fp, #-36]
+0x000001a0  e51b1024  ldr r1, [fp, #-36]
+0x000001a4  e51b2008  ldr r2, [fp, #-8]
+0x000001a8  e5812000  str r2, [r1]
+0x000001ac  e51b0008  ldr r0, [fp, #-8]
+0x000001b0  e1a0d00b  mov sp, fp
+0x000001b4  e59de004  ldr lr, [sp, #4]
+0x000001b8  e59db000  ldr fp, [sp]
+0x000001bc  e28dd008  add sp, sp, #8
+0x000001c0  e12fff1e  bx lr
+0x000001c4  e24dd008  sub sp, sp, #8
+0x000001c8  e58d4004  str r4, [sp, #4]
+0x000001cc  e58d5000  str r5, [sp]
+0x000001d0  e0204001  eor r4, r0, r1
+0x000001d4  e1a05000  mov r5, r0
+0x000001d8  e3500000  cmp r0, #0
+0x000001dc  b2600000  rsblt r0, r0, #0
+0x000001e0  e3510000  cmp r1, #0
+0x000001e4  b2611000  rsblt r1, r1, #0
+0x000001e8  e3a02000  mov r2, #0
+0x000001ec  e3a03000  mov r3, #0
+0x000001f0  e3a0c020  mov ip, #32
+0x000001f4  e1b00080  lsls r0, r0, #1
+0x000001f8  e0a33003  adc r3, r3, r3
+0x000001fc  e1a02082  lsl r2, r2, #1
+0x00000200  e1530001  cmp r3, r1
+0x00000204  20433001  subhs r3, r3, r1
+0x00000208  23822001  orrhs r2, r2, #1
+0x0000020c  e25cc001  subs ip, ip, #1
+0x00000210  1afffff7  bne __division_ciclo
+0x00000214  e3540000  cmp r4, #0
+0x00000218  b2622000  rsblt r2, r2, #0
+0x0000021c  e3550000  cmp r5, #0
+0x00000220  b2633000  rsblt r3, r3, #0
+0x00000224  e1a00002  mov r0, r2
+0x00000228  e1a01003  mov r1, r3
+0x0000022c  e59d4004  ldr r4, [sp, #4]
+0x00000230  e59d5000  ldr r5, [sp]
+0x00000234  e28dd008  add sp, sp, #8
+0x00000238  e12fff1e  bx lr

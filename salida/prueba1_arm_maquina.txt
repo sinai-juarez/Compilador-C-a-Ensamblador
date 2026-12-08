@@ -1,0 +1,55 @@
+0x00000000  eb000013  bl main
+0x00000004  e3a07001  mov r7, #1
+0x00000008  ef000000  svc #0
+0x0000000c  eafffffe  b _fin_programa
+0x00000010  e24dd008  sub sp, sp, #8
+0x00000014  e58de004  str lr, [sp, #4]
+0x00000018  e58db000  str fp, [sp]
+0x0000001c  e1a0b00d  mov fp, sp
+0x00000020  e24dd010  sub sp, sp, #16
+0x00000024  e50b0004  str r0, [fp, #-4]
+0x00000028  e50b1008  str r1, [fp, #-8]
+0x0000002c  e51b1004  ldr r1, [fp, #-4]
+0x00000030  e51b2008  ldr r2, [fp, #-8]
+0x00000034  e0810002  add r0, r1, r2
+0x00000038  e50b000c  str r0, [fp, #-12]
+0x0000003c  e51b000c  ldr r0, [fp, #-12]
+0x00000040  e1a0d00b  mov sp, fp
+0x00000044  e59de004  ldr lr, [sp, #4]
+0x00000048  e59db000  ldr fp, [sp]
+0x0000004c  e28dd008  add sp, sp, #8
+0x00000050  e12fff1e  bx lr
+0x00000054  e24dd008  sub sp, sp, #8
+0x00000058  e58de004  str lr, [sp, #4]
+0x0000005c  e58db000  str fp, [sp]
+0x00000060  e1a0b00d  mov fp, sp
+0x00000064  e24dd018  sub sp, sp, #24
+0x00000068  e3a00005  mov r0, #5
+0x0000006c  e50b0004  str r0, [fp, #-4]
+0x00000070  e3a0000a  mov r0, #10
+0x00000074  e50b0008  str r0, [fp, #-8]
+0x00000078  e51b1004  ldr r1, [fp, #-4]
+0x0000007c  e51b2008  ldr r2, [fp, #-8]
+0x00000080  e1510002  cmp r1, r2
+0x00000084  e3a00000  mov r0, #0
+0x00000088  d3a00001  movle r0, #1
+0x0000008c  e50b000c  str r0, [fp, #-12]
+0x00000090  e51b000c  ldr r0, [fp, #-12]
+0x00000094  e3500000  cmp r0, #0
+0x00000098  0a000009  beq _L2
+0x0000009c  e51b0004  ldr r0, [fp, #-4]
+0x000000a0  e50b0010  str r0, [fp, #-16]
+0x000000a4  e51b0008  ldr r0, [fp, #-8]
+0x000000a8  e50b0014  str r0, [fp, #-20]
+0x000000ac  e51b0010  ldr r0, [fp, #-16]
+0x000000b0  e51b1014  ldr r1, [fp, #-20]
+0x000000b4  ebffffd5  bl suma
+0x000000b8  e50b0018  str r0, [fp, #-24]
+0x000000bc  e51b0018  ldr r0, [fp, #-24]
+0x000000c0  e50b0004  str r0, [fp, #-4]
+0x000000c4  e51b0004  ldr r0, [fp, #-4]
+0x000000c8  e1a0d00b  mov sp, fp
+0x000000cc  e59de004  ldr lr, [sp, #4]
+0x000000d0  e59db000  ldr fp, [sp]
+0x000000d4  e28dd008  add sp, sp, #8
+0x000000d8  e12fff1e  bx lr

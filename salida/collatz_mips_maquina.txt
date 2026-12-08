@@ -1,0 +1,108 @@
+0x00400000  0c10003c  jal main
+0x00400004  00402021  move $a0, $v0
+0x00400008  24020011  li $v0, 17
+0x0040000c  0000000c  syscall
+0x00400010  27bdfff8  addiu $sp, $sp, -8
+0x00400014  afbf0004  sw $ra, 4($sp)
+0x00400018  afbe0000  sw $fp, 0($sp)
+0x0040001c  27be0008  addiu $fp, $sp, 8
+0x00400020  27bdffd8  addiu $sp, $sp, -40
+0x00400024  afc4fff4  sw $a0, -12($fp)
+0x00400028  24080000  li $t0, 0
+0x0040002c  afc8fff0  sw $t0, -16($fp)
+0x00400030  8fc9fff4  lw $t1, -12($fp)
+0x00400034  240a0001  li $t2, 1
+0x00400038  012a4023  subu $t0, $t1, $t2
+0x0040003c  0008402b  sltu $t0, $zero, $t0
+0x00400040  afc8ffec  sw $t0, -20($fp)
+0x00400044  8fc8ffec  lw $t0, -20($fp)
+0x00400048  11000023  beq $t0, $zero, _L2
+0x0040004c  8fc9fff4  lw $t1, -12($fp)
+0x00400050  240a0002  li $t2, 2
+0x00400054  012a001a  div $t1, $t2
+0x00400058  00004010  mfhi $t0
+0x0040005c  afc8ffe8  sw $t0, -24($fp)
+0x00400060  8fc9ffe8  lw $t1, -24($fp)
+0x00400064  240a0000  li $t2, 0
+0x00400068  012a4023  subu $t0, $t1, $t2
+0x0040006c  2d080001  sltiu $t0, $t0, 1
+0x00400070  afc8ffe4  sw $t0, -28($fp)
+0x00400074  8fc8ffe4  lw $t0, -28($fp)
+0x00400078  11000008  beq $t0, $zero, _L3
+0x0040007c  8fc9fff4  lw $t1, -12($fp)
+0x00400080  240a0002  li $t2, 2
+0x00400084  012a001a  div $t1, $t2
+0x00400088  00004012  mflo $t0
+0x0040008c  afc8ffe0  sw $t0, -32($fp)
+0x00400090  8fc8ffe0  lw $t0, -32($fp)
+0x00400094  afc8fff4  sw $t0, -12($fp)
+0x00400098  08100030  j _L4
+0x0040009c  24090003  li $t1, 3
+0x004000a0  8fcafff4  lw $t2, -12($fp)
+0x004000a4  712a4002  mul $t0, $t1, $t2
+0x004000a8  afc8ffdc  sw $t0, -36($fp)
+0x004000ac  8fc9ffdc  lw $t1, -36($fp)
+0x004000b0  25280001  addiu $t0, $t1, 1
+0x004000b4  afc8ffd8  sw $t0, -40($fp)
+0x004000b8  8fc8ffd8  lw $t0, -40($fp)
+0x004000bc  afc8fff4  sw $t0, -12($fp)
+0x004000c0  8fc9fff0  lw $t1, -16($fp)
+0x004000c4  25280001  addiu $t0, $t1, 1
+0x004000c8  afc8ffd4  sw $t0, -44($fp)
+0x004000cc  8fc8ffd4  lw $t0, -44($fp)
+0x004000d0  afc8fff0  sw $t0, -16($fp)
+0x004000d4  0810000c  j _L1
+0x004000d8  8fc2fff0  lw $v0, -16($fp)
+0x004000dc  27ddfff8  addiu $sp, $fp, -8
+0x004000e0  8fbf0004  lw $ra, 4($sp)
+0x004000e4  8fbe0000  lw $fp, 0($sp)
+0x004000e8  27bd0008  addiu $sp, $sp, 8
+0x004000ec  03e00008  jr $ra
+0x004000f0  27bdfff8  addiu $sp, $sp, -8
+0x004000f4  afbf0004  sw $ra, 4($sp)
+0x004000f8  afbe0000  sw $fp, 0($sp)
+0x004000fc  27be0008  addiu $fp, $sp, 8
+0x00400100  27bdffd8  addiu $sp, $sp, -40
+0x00400104  2408001b  li $t0, 27
+0x00400108  afc8fff4  sw $t0, -12($fp)
+0x0040010c  8fc4fff4  lw $a0, -12($fp)
+0x00400110  0c100004  jal pasos_collatz
+0x00400114  afc2ffec  sw $v0, -20($fp)
+0x00400118  8fc8ffec  lw $t0, -20($fp)
+0x0040011c  afc8fff0  sw $t0, -16($fp)
+0x00400120  3c081001  la $t0, __salida
+0x00400124  35080000  
+0x00400128  afc8ffe8  sw $t0, -24($fp)
+0x0040012c  3c191001  la $t9, __n_salida
+0x00400130  37390400  
+0x00400134  8f280000  lw $t0, 0($t9)
+0x00400138  afc8ffe4  sw $t0, -28($fp)
+0x0040013c  3c191001  la $t9, __n_salida
+0x00400140  37390400  
+0x00400144  8f290000  lw $t1, 0($t9)
+0x00400148  25280001  addiu $t0, $t1, 1
+0x0040014c  afc8ffe0  sw $t0, -32($fp)
+0x00400150  8fc8ffe0  lw $t0, -32($fp)
+0x00400154  3c191001  la $t9, __n_salida
+0x00400158  37390400  
+0x0040015c  af280000  sw $t0, 0($t9)
+0x00400160  8fc9ffe4  lw $t1, -28($fp)
+0x00400164  312800ff  andi $t0, $t1, 255
+0x00400168  afc8ffdc  sw $t0, -36($fp)
+0x0040016c  8fc9ffdc  lw $t1, -36($fp)
+0x00400170  240a0004  li $t2, 4
+0x00400174  712a4002  mul $t0, $t1, $t2
+0x00400178  afc8ffd8  sw $t0, -40($fp)
+0x0040017c  8fc9ffe8  lw $t1, -24($fp)
+0x00400180  8fcaffd8  lw $t2, -40($fp)
+0x00400184  012a4021  addu $t0, $t1, $t2
+0x00400188  afc8ffd4  sw $t0, -44($fp)
+0x0040018c  8fc9ffd4  lw $t1, -44($fp)
+0x00400190  8fcafff0  lw $t2, -16($fp)
+0x00400194  ad2a0000  sw $t2, 0($t1)
+0x00400198  8fc2fff0  lw $v0, -16($fp)
+0x0040019c  27ddfff8  addiu $sp, $fp, -8
+0x004001a0  8fbf0004  lw $ra, 4($sp)
+0x004001a4  8fbe0000  lw $fp, 0($sp)
+0x004001a8  27bd0008  addiu $sp, $sp, 8
+0x004001ac  03e00008  jr $ra

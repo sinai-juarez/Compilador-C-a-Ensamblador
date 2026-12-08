@@ -1,0 +1,24 @@
+v 4
+file . "../salida/prueba1_riscv.vhd" "1355fb089102e05d6329e830e7ccf93493f9b32b" "20261111055908.835":
+  package riscv_pkg at 13( 638) + 0 on 11;
+  package programa_pkg at 83( 4152) + 0 on 12;
+  entity alu at 167( 8375) + 0 on 13;
+  architecture comportamiento of alu at 180( 8611) + 0 on 14;
+  entity banco_registros at 260( 12217) + 0 on 15;
+  architecture comportamiento of banco_registros at 278( 12718) + 0 on 16;
+  entity generador_inmediatos at 310( 13947) + 0 on 17;
+  architecture comportamiento of generador_inmediatos at 322( 14168) + 0 on 18;
+  entity unidad_control at 355( 16001) + 0 on 19;
+  architecture comportamiento of unidad_control at 367( 16257) + 0 on 20;
+  entity unidad_adelantamiento at 459( 20837) + 0 on 21;
+  architecture comportamiento of unidad_adelantamiento at 475( 21321) + 0 on 22;
+  entity unidad_riesgos at 503( 22893) + 0 on 23;
+  architecture comportamiento of unidad_riesgos at 521( 23438) + 0 on 24;
+  entity memoria_instrucciones at 543( 24664) + 0 on 25;
+  architecture comportamiento of memoria_instrucciones at 556( 24913) + 0 on 26;
+  entity memoria_datos at 580( 25900) + 0 on 27;
+  architecture comportamiento of memoria_datos at 598( 26354) + 0 on 28;
+  entity procesador_riscv at 687( 30352) + 0 on 29;
+  architecture segmentado of procesador_riscv at 703( 30921) + 0 on 30;
+  entity tb_procesador_riscv at 956( 42647) + 0 on 31;
+  architecture prueba of tb_procesador_riscv at 964( 42784) + 0 on 32;
