@@ -1,0 +1,182 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.65cm,top=1.45cm,bottom=1.45cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{microtype}
+
+\definecolor{azul}{HTML}{17324D}
+\definecolor{rojo}{HTML}{BE1420}
+\definecolor{claro}{HTML}{EEF3F7}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\pagestyle{empty}
+
+\newcommand{\seccion}[1]{%
+  \vspace{4pt}
+  {\color{rojo}\bfseries\small #1}\par
+  \vspace{-2pt}{\color{rojo}\rule{\linewidth}{0.5pt}}\par
+  \vspace{1pt}
+}
+\newcommand{\etiqueta}[1]{\textcolor{azul}{\textbf{#1}}}
+\newcommand{\encabezado}[1]{%
+  \colorbox{azul}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{5pt}\centering
+      {\color{white}\Large\bfseries #1}\\[-1pt]
+      {\color{white!82}\normalsize Tarjeta informativa \quad|\quad Compilador}
+      \vspace{5pt}
+    }%
+  }\par\vspace{7pt}
+}
+
+\begin{document}
+\small
+
+\encabezado{COMPILADOR DE C A ENSAMBLADOR}
+
+\colorbox{claro}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \textbf{Propósito.} Traducir programas escritos en un subconjunto de C a código ensamblador
+    para RISC-V, ARM o MIPS. De forma opcional, ensambla el resultado a palabras de máquina y
+    genera un archivo VHDL con el programa incluido.
+  }%
+}
+
+\seccion{Flujo de compilación}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{azul}}p{4.4cm}X@{}}
+1. Análisis léxico & Convierte el texto fuente en tokens e identifica errores con línea y columna.\\
+2. Análisis sintáctico & Organiza los tokens en un árbol de sintaxis abstracta (AST).\\
+3. Análisis semántico & Comprueba declaraciones, ámbitos, tipos, llamadas y reglas de control.\\
+4. Código intermedio & Representa las operaciones como instrucciones de tres direcciones (TAC),
+independientes de la arquitectura.\\
+5. Generación de código & Traduce el TAC al ensamblador de la arquitectura seleccionada.\\
+6. Ensamblado opcional & Convierte el ensamblador a código máquina y puede integrarlo en un archivo VHDL.\\
+\end{tabularx}
+
+\seccion{Lenguaje admitido}
+\begin{itemize}
+  \item Tipos \texttt{int}, \texttt{char} y \texttt{void}; punteros, arreglos multidimensionales,
+  variables globales y locales. En la representación del compilador, \texttt{int} ocupa 4 bytes,
+  \texttt{char} 1 byte y los punteros 4 bytes.
+  \item Funciones, parámetros, prototipos, recursión e inicializadores. Las expresiones admiten
+  operaciones aritméticas, lógicas, relacionales, de bits, asignación compuesta, incrementos,
+  decrementos, operador ternario y \texttt{sizeof}.
+  \item Control de flujo: \texttt{if/else}, \texttt{while}, \texttt{do-while}, \texttt{for},
+  \texttt{switch}, \texttt{break}, \texttt{continue} y \texttt{return}.
+  \item Reconoce comentarios, literales enteros decimales, octales y hexadecimales, y literales
+  de carácter y cadena. Expande macros \texttt{\#define} con y sin parámetros.
+  \item Reconoce \texttt{printf}, \texttt{putchar} y \texttt{puts}; los valores de salida se
+  registran para su consulta, no se muestran en pantalla desde el procesador.
+\end{itemize}
+
+\seccion{Arquitecturas y resultados}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{azul}}p{2.2cm}p{2.6cm}X@{}}
+\rowcolor{claro}
+\textbf{Destino} & \textbf{Base} & \textbf{Archivo ensamblador}\\
+RISC-V & RV32IM & \texttt{.s}\\
+ARM & ARMv7-A, 32 bits & \texttt{.s}\\
+MIPS & MIPS32 & \texttt{.asm}\\
+\end{tabularx}
+
+El resultado de la compilación incluye el estado, advertencias, tokens, AST, TAC y ensamblador.
+Cuando se solicita la salida VHDL, también entrega el listado de direcciones e instrucciones de
+código máquina y el archivo VHDL generado para el destino elegido.
+
+\seccion{Alcance}
+Es un compilador educativo de un subconjunto de C, no una implementación completa del estándar.
+No admite tipos de punto flotante ni estructuras \texttt{struct}. El destino predeterminado es
+RISC-V; también se puede elegir ARM o MIPS.
+
+\colorbox{claro}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \textbf{Implementación.} El compilador está escrito en Python. Su función principal es
+    \texttt{compilar(codigo, destino, vhdl)}; el destino predeterminado es RISC-V y
+    \texttt{vhdl} es falso de forma predeterminada. Devuelve las etapas disponibles o,
+    si ocurre un error de compilación, su fase, ubicación y descripción.
+  }%
+}
+
+\newpage
+\encabezado{DETALLES DEL PROCESO DE COMPILACIÓN}
+
+\seccion{Cómo se transforma el programa}
+\textbf{\etiqueta{1. Análisis léxico.}} Lee el archivo carácter por carácter y crea tokens con su
+tipo, valor, línea y columna. Distingue palabras reservadas, identificadores, números, cadenas,
+operadores y signos. Los comentarios se omiten; los errores léxicos señalan dónde se encontró
+un carácter o literal inválido.
+
+\textbf{\etiqueta{2. Análisis sintáctico.}} Un parser descendente recursivo aplica las reglas de la
+gramática y construye un AST. La precedencia de operadores se conserva al agrupar expresiones;
+por ejemplo, multiplicaciones se agrupan antes que sumas. El árbol representa funciones,
+declaraciones, sentencias y expresiones.
+
+\textbf{\etiqueta{3. Análisis semántico.}} Recorre el AST y asocia identificadores con sus símbolos
+y tipos. Comprueba que las variables y funciones estén declaradas, que no se repitan nombres en un
+mismo ámbito, que las llamadas reciban la cantidad de argumentos esperada y que los retornos
+correspondan a la función. También valida asignaciones, índices, punteros y el uso de
+\texttt{break} y \texttt{continue}.
+
+\textbf{\etiqueta{4. Código intermedio (TAC).}} Convierte operaciones complejas en instrucciones
+sencillas de tres direcciones. Usa temporales y etiquetas para representar cálculos, saltos,
+lecturas y escrituras de memoria y llamadas a funciones. Al no depender de una arquitectura, esta
+etapa permite reutilizar el mismo análisis para los tres destinos.
+
+\textbf{\etiqueta{5. Backend.}} El generador de cada destino traduce el TAC a instrucciones de su
+arquitectura. Mantiene variables y temporales en el marco de pila, prepara argumentos de funciones
+y devuelve resultados usando los registros establecidos para cada destino.
+
+\seccion{Generación de ensamblador y código máquina}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{azul}}p{2.1cm}p{3.6cm}X@{}}
+\rowcolor{claro}
+\textbf{Destino} & \textbf{Perfil} & \textbf{Uso del ensamblador}\\
+RISC-V & RV32IM & Sintaxis compatible con RARS; salida \texttt{.s}.\\
+ARM & ARMv7-A de 32 bits & Sintaxis GNU; salida \texttt{.s}.\\
+MIPS & MIPS32 & Sintaxis compatible con MARS; salida \texttt{.asm}.\\
+\end{tabularx}
+
+El ensamblador integrado resuelve etiquetas en dos recorridos: primero calcula direcciones y
+tamaños de instrucciones; después codifica las instrucciones como palabras de 32 bits. Además
+prepara los datos iniciales y puede producir un listado que relaciona dirección, código máquina e
+instrucción original. Los errores de ensamblado también identifican la línea correspondiente.
+
+\seccion{Salida VHDL y funciones de salida}
+Al activar la opción VHDL, el compilador ensambla el programa y genera un archivo para la
+arquitectura elegida. El archivo incluye el programa en la memoria de instrucciones, los datos
+iniciales y los módulos y testbench VHDL correspondientes al destino. También se ofrece el listado
+de código máquina para inspeccionar la traducción.
+
+Las funciones \texttt{printf}, \texttt{putchar} y \texttt{puts} no imprimen texto en una pantalla:
+el compilador convierte los valores numéricos de salida en escrituras del arreglo
+\texttt{\_\_salida}, de 256 posiciones, y actualiza \texttt{\_\_n\_salida}. El texto de formato no
+se guarda como salida visible.
+
+\seccion{Interfaz del compilador y diagnóstico}
+\texttt{compilar(codigo, destino, vhdl)} acepta el código fuente, un destino opcional y una opción
+booleana para solicitar VHDL. RISC-V es el destino predeterminado. El resultado informa si la
+compilación tuvo éxito y puede incluir:
+\begin{itemize}
+  \item tokens, AST, TAC y ensamblador;
+  \item advertencias del análisis, con su línea;
+  \item si se solicitó VHDL, el listado de código máquina y el texto VHDL;
+  \item si hay un error, su fase, línea, columna y descripción.
+\end{itemize}
+
+\seccion{Alcance y compatibilidad}
+Los calificadores \texttt{signed}, \texttt{unsigned}, \texttt{short} y \texttt{long} se aceptan,
+pero el modelo del compilador conserva enteros de 32 bits. \texttt{char} se representa con signo y
+ocupa un byte; los arreglos se organizan por elementos y pueden tener varias dimensiones.
+
+No es un compilador C completo: no implementa tipos de punto flotante ni estructuras
+\texttt{struct}. Las directivas \texttt{\#define} sí se expanden; las directivas \texttt{\#include}
+se ignoran porque el compilador reconoce directamente las funciones de salida mencionadas. Otras
+directivas generan una advertencia.
+
+\end{document}
